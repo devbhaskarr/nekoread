@@ -1,0 +1,18 @@
+{
+  "name": "NekoRead",
+  "short_name": "NekoRead",
+  "description": "3D customizable bookshelf, universal offline reader, and reading tracker.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14110f",
+  "theme_color": "#101c30",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
