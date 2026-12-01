@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#101c30" />
+  <title>NekoRead</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Optional offline-safe parsers (deferred so UI never blocks) -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body class="theme-walnut">
+  <!-- TOP HEADER -->
+  <header class="app-header">
+    <div class="brand">
+      <img src="icon.png" alt="NekoRead" style="width:26px;height:26px;border-radius:7px;object-fit:cover;" />
+      <h1>NekoRead</h1>
+    </div>
+    <div class="header-actions">
+      <button id="btnRoomStudio" class="icon-btn" title="Room Studio" aria-label="Room Studio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+      </button>
+      <button id="btnEditMode" class="pill-btn" aria-label="Edit Layout">Edit</button>
+    </div>
+  </header>
+
+  <!-- MAIN VIEWS -->
+  <main class="app-main">
+    <!-- VIEW 1: 3D BOOKSHELVES -->
+    <section id="view-shelves" class="view active">
+      <div class="room-bar" id="roomBar"></div>
+      <div id="bookcaseStage" class="bookcase-stage">
+        <div id="wallpaperLayer" class="wallpaper-layer"></div>
+        <div id="shelvesContainer" class="shelves-container"></div>
+      </div>
+      <div class="shelf-footer-actions">
+        <button id="btnAddShelf" class="ghost-btn">+ Add Shelf</button>
+        <button id="btnAddDecor" class="ghost-btn">+ Add Decor</button>
+        <button id="btnQuickImport" class="accent-btn">+ Import Book</button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: UNIFIED LIBRARY -->
+    <section id="view-library" class="view">
+      <div class="section-head">
+        <h2>Library</h2>
+        <input type="search" id="libSearch" class="search-input" placeholder="Search title or author..." />
+      </div>
+      <div class="filter-chips" id="libFilters">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="reading">Reading</button>
+        <button class="chip" data-filter="tbr">Up Next</button>
+        <button class="chip" data-filter="finished">Finished</button>
+      </div>
+      <div id="libraryGrid" class="library-grid"></div>
+    </section>
+
+    <!-- VIEW 3: NOTEBOOK & HIGHLIGHTS -->
+    <section id="view-notebook" class="view">
+      <div class="section-head">
+        <h2>Notebook</h2>
+        <input type="search" id="noteSearch" class="search-input" placeholder="Search quotes or notes..." />
+      </div>
+      <div class="filter-chips" id="noteFilters">
+        <button class="chip active" data-color="all">All</button>
+        <button class="chip" data-color="gold">Gold</button>
+        <button class="chip" data-color="sage">Sage</button>
+        <button class="chip" data-color="rose">Rose</button>
+        <button class="chip" data-color="sky">Sky</button>
+      </div>
+      <div id="notebookList" class="notebook-list"></div>
+    </section>
+
+    <!-- VIEW 4: BOOKTRACE STATS -->
+    <section id="view-stats" class="view">
+      <div class="section-head">
+        <h2>Reading Stats</h2>
+      </div>
+      <div class="stats-cards" id="statsCards"></div>
+      <div class="calendar-card">
+        <div class="cal-header">
+          <button id="calPrev" class="icon-btn">&lsaquo;</button>
+          <h3 id="calMonthLabel">Month</h3>
+          <button id="calNext" class="icon-btn">&rsaquo;</button>
+        </div>
+        <div class="cal-weekdays">
+          <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+        </div>
+        <div id="calGrid" class="cal-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-view="shelves">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Shelves</span>
+    </button>
+    <button class="nav-item" data-view="library">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span>Library</span>
+    </button>
+    <button class="nav-item" data-view="notebook">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Notebook</span>
+    </button>
+    <button class="nav-item" data-view="stats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+      <span>Stats</span>
+    </button>
+  </nav>
+
+  <!-- MODAL ROOT -->
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div id="modalSheet" class="modal-sheet"></div>
+  </div>
+
+  <!-- FULLSCREEN MOON+ READER OVERLAY -->
+  <div id="readerOverlay" class="reader-overlay">
+    <div id="brightnessGestureZone" class="brightness-zone"></div>
+    <div id="brightnessDimmer" class="brightness-dimmer"></div>
+    <div id="brightnessToast" class="brightness-toast"></div>
+
+    <!-- Reading Ruler -->
+    <div id="readingRuler" class="reading-ruler">
+      <div class="ruler-shade ruler-top"></div>
+      <div class="ruler-window">
+        <div id="rulerHandle" class="ruler-handle">⋮</div>
+      </div>
+      <div class="ruler-shade ruler-bottom"></div>
+    </div>
+
+    <header id="readerTopBar" class="reader-bar reader-top">
+      <button id="btnCloseReader" class="icon-btn">&larr;</button>
+      <div class="reader-title-wrap">
+        <div id="readerBookTitle" class="reader-title">Book Title</div>
+        <div id="readerProgressLabel" class="reader-sub">0%</div>
+      </div>
+      <div class="reader-top-actions">
+        <button id="btnToggleRuler" class="icon-btn" title="Reading Ruler">═</button>
+        <button id="btnSoundscapes" class="icon-btn" title="Soundscapes">♫</button>
+        <button id="btnReaderSettings" class="icon-btn" title="Display">Aa</button>
+      </div>
+    </header>
+
+    <div id="readerContent" class="reader-content"></div>
+
+    <footer id="readerBottomBar" class="reader-bar reader-bottom">
+      <button id="btnReaderHighlight" class="pill-btn">Highlight</button>
+      <button id="btnAutoScroll" class="pill-btn">Scroll</button>
+      <button id="btnTTS" class="pill-btn">Speak</button>
+      <input type="range" id="readerScrubber" min="0" max="100" value="0" />
+    </footer>
+
+    <div id="readerDrawer" class="reader-drawer"></div>
+  </div>
+
+  <!-- HIDDEN FILE INPUTS -->
+  <input type="file" id="bookFileInput" accept=".epub,.pdf,.txt,.md,.cbz" hidden />
+  <input type="file" id="decorFileInput" accept="image/png,image/webp,image/jpeg" hidden />
+  <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff2" hidden />
+
+  <div id="toast" class="toast"></div>
+
+  <!-- MODULES -->
+  <script src="db.js"></script>
+  <script src="shelf.js"></script>
+  <script src="reader.js"></script>
+  <script src="stats.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+        </html>
+        
